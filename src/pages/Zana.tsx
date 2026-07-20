@@ -19,6 +19,9 @@ const SUGGESTIONS_SW = [
   'Ujumbe wa M-Pesa ni ushahidi wa kutosha?',
   'Mnyororo wa Halali unafanyaje kazi?',
   'Nahitaji VFD gani?',
+  'Nikipinga tathmini ya kodi, nifanye nini?',
+  'Ninaagiza bidhaa nje ya nchi, forodha ni ipi?',
+  'Afisa wa TRA ananiomba rushwa, nifanye nini?',
 ];
 
 let idSeq = 0;

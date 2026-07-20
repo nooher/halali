@@ -22,24 +22,26 @@ function reply(sw: string, en: string, confidence: AkiliAnswer['confidence']): A
 }
 
 const ABOUT_SW =
-  'Mimi ni Halali AI — msaidizi wa kodi kwa wauzaji wa mtandaoni, ninayefanya kazi bila mtandao ' +
-  '(sovereign, bila LLM ya nje). Ninaweza kukusaidia na:\n' +
-  '• Kiwango cha TZS milioni 4 na lini unatakiwa kujisajili\n' +
-  '• Usajili wa TIN/NIDA kwa Instagram, TikTok, WhatsApp Business, Facebook, Airbnb, na content creators\n' +
-  '• Kodi ya makadirio, VAT, na kodi ya zuio (WHT) kwenye malipo ya content\n' +
-  '• EFD/VFD na risiti za kielektroniki\n' +
+  'Mimi ni Halali AI — msaidizi wa kodi anayefanya kazi bila mtandao (sovereign, bila LLM ya nje), ' +
+  'anayejua kodi ya Tanzania kwa upana, si tu kwa wauzaji wa mtandaoni. Ninaweza kukusaidia na:\n' +
+  '• Kiwango cha TZS milioni 4 na usajili wa TIN/NIDA kwa Instagram, TikTok, WhatsApp Business, Facebook, Airbnb, na content creators\n' +
+  '• Kodi ya makadirio, VAT, PAYE, forodha, na kodi ya zuio (WHT)\n' +
+  '• EFD/VFD, risiti za kielektroniki, na e-invoicing\n' +
+  '• Pingamizi na rufaa, adhabu na riba, stempu ya kodi, SDL, cheti cha kodi, faida ya mtaji\n' +
+  '• Taasisi husika (BRELA/NIDA/TCRA), kodi Zanzibar, na kuripoti rushwa\n' +
   '• Ushahidi wa mapato kupitia pesa za simu, na jinsi mnyororo wa Halali unavyozuia kubadilishwa kwa rekodi\n' +
-  'Niulize chochote kuhusu kodi ya biashara yako ya mtandaoni.';
+  'Niulize chochote kuhusu kodi — ya biashara yako ya mtandaoni au kwa ujumla.';
 
 const ABOUT_EN =
-  'I am Halali AI — a tax assistant for online sellers, running fully offline (no external LLM). ' +
-  'I can help with:\n' +
-  '• The TZS 4 million threshold and when you need to register\n' +
-  '• TIN/NIDA registration for Instagram, TikTok, WhatsApp Business, Facebook, Airbnb, and content creators\n' +
-  '• Presumptive tax, VAT, and withholding tax (WHT) on content payments\n' +
-  '• EFD/VFD and electronic receipts\n' +
+  'I am Halali AI — a tax assistant that runs fully offline (no external LLM), and knows Tanzanian tax ' +
+  'broadly, not just for online sellers. I can help with:\n' +
+  '• The TZS 4 million threshold and TIN/NIDA registration for Instagram, TikTok, WhatsApp Business, Facebook, Airbnb, and content creators\n' +
+  '• Presumptive tax, VAT, PAYE, customs, and withholding tax (WHT)\n' +
+  '• EFD/VFD, electronic receipts, and e-invoicing\n' +
+  '• Objections and appeals, penalties and interest, stamp duty, SDL, tax clearance, capital gains\n' +
+  '• Related institutions (BRELA/NIDA/TCRA), Zanzibar taxes, and reporting corruption\n' +
   '• Proof of income via mobile money, and how Halali\'s chain prevents records being altered\n' +
-  'Ask me anything about your online business\'s tax obligations.';
+  'Ask me anything about tax — for your online business, or in general.';
 
 export const jumlaExpert: DomainExpert = {
   id: 'jumla-halali',
