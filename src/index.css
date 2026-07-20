@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FBF7F2;
+  --color-cream-deep: #F3ECE1;
+  --color-plum: #4A3B63;
+  --color-plum-dark: #362A4A;
+  --color-lilac: #B79FD1;
+  --color-lilac-deep: #9678BE;
+  --color-lilac-pale: #EDE4F5;
+  --color-gold: #C9A24B;
+  --color-ink: #2B2333;
+  --color-ink-dark: #EFE9F5;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+/*
+ * Halali's component library (solid white cards, plum text) is designed as a
+ * single crisp light theme by deliberate choice — not yet dark-mode-aware —
+ * so the OS/browser dark preference is intentionally NOT auto-applied here;
+ * doing so would just wash out plum-on-plum text with no matching dark
+ * variants underneath. Revisit if/when a real dark theme is built.
+ */
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
