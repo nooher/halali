@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Laetoli — Simu ya Video (Call)</title>
+<style>
+  :root {
+    --bg:#17140f; --surface:#201b14; --elevated:#2a231a; --border:#3a3127; --border-hi:#4d4133;
+    --text:#f1ece0; --muted:#a79b86; --faint:#6f6555; --accent:#c6884e; --accent-hi:#dc9d61;
+    --accent-dim:#7d6244; --live:#8a9a5f; --danger:#b96a4e; --radius:16px; --radius-sm:10px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;min-height:100dvh;}
+  a{color:var(--accent);}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;
+    border-bottom:1px solid var(--border);gap:12px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .mark{width:32px;height:32px;border-radius:9px;
+    background:radial-gradient(circle at 30% 25%,var(--accent-hi),var(--accent-dim));}
+  .brand h1{font-size:16px;font-weight:600;}
+  .brand span{display:block;font-size:11px;color:var(--muted);}
+  .icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--muted);
+    width:40px;height:40px;border-radius:10px;font-size:16px;cursor:pointer;display:grid;place-items:center;}
+  .icon-btn:hover{color:var(--text);}
+
+  main{flex:1;display:flex;flex-direction:column;max-width:900px;width:100%;margin:0 auto;
+    padding:18px 18px 0;min-height:0;}
+
+  /* video grid */
+  .videos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  @media(max-width:640px){.videos{grid-template-columns:1fr;}}
+  .tile{position:relative;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;}
+  .tile video{width:100%;height:100%;object-fit:cover;}
+  .tile.self video{transform:scaleX(-1);}
+  .tile .ph{color:var(--faint);font-size:13px;text-align:center;padding:16px;}
+  .tile .tag{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);
+    padding:4px 10px;border-radius:999px;font-size:12px;}
+  .tile .cap{position:absolute;left:10px;right:10px;bottom:44px;background:rgba(0,0,0,.62);
+    backdrop-filter:blur(6px);padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.4;
+    display:none;}
+  .tile .cap.show{display:block;}
+  .tile .cap .small{display:block;font-size:12px;color:var(--muted);margin-top:3px;}
+
+  .status{text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px;min-height:18px;}
+  .status b{color:var(--live);}
+
+  /* setup panel */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;margin-bottom:14px;}
+  .panel h2{font-size:15px;margin-bottom:14px;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .langsel{flex:1;min-width:140px;}
+  .langsel label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;}
+  select,textarea,input{width:100%;background:var(--elevated);color:var(--text);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:11px 13px;font-size:14px;font-family:var(--font);}
+  textarea{resize:vertical;min-height:70px;font-size:12px;word-break:break-all;}
+  .choice{display:flex;gap:10px;margin-bottom:14px;}
+  .choice button{flex:1;padding:14px;border:1px solid var(--border);background:var(--elevated);
+    color:var(--text);border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:500;}
+  .choice button.active{border-color:var(--accent);color:var(--accent);}
+  .step{margin-bottom:14px;}
+  .step .lbl{font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .btn{border:none;cursor:pointer;background:var(--accent);color:#1c1509;font-weight:600;
+    padding:12px 16px;border-radius:var(--radius-sm);font-size:14px;}
+  .btn:hover{background:var(--accent-hi);}
+  .btn.ghost{background:var(--elevated);color:var(--text);border:1px solid var(--border);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;}
+  .hidden{display:none;}
+
+  .controls{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:16px 0 max(20px,env(safe-area-inset-bottom));border-top:1px solid var(--border);margin-top:auto;}
+  .cbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+    width:56px;height:56px;border-radius:50%;font-size:20px;cursor:pointer;display:grid;place-items:center;}
+  .cbtn.off{background:var(--danger);color:#fff;border-color:var(--danger);}
+  .cbtn.mic-live{background:var(--accent);color:#1c1509;border-color:var(--accent);}
+  .cbtn.end{background:var(--danger);color:#fff;border-color:var(--danger);}
+
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--elevated);
+    border:1px solid var(--border-hi);padding:11px 18px;border-radius:999px;font-size:13px;z-index:60;
+    display:none;max-width:90%;text-align:center;}
+  .toast.show{display:block;}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;padding:20px;z-index:50;backdrop-filter:blur(3px);}
+  .overlay.open{display:grid;}
+  .modal{background:var(--elevated);border:1px solid var(--border-hi);border-radius:var(--radius);
+    padding:24px;max-width:420px;width:100%;}
+  .modal h2{font-size:18px;margin-bottom:4px;}
+  .modal p.sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;}
+  .field .hint{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.5;}
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark"></div>
+      <div><h1>Laetoli · Simu</h1><span>video call yenye tafsiri halisi</span></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a class="icon-btn" href="index.html" title="Solo" style="text-decoration:none;">🎙️</a>
+      <button class="icon-btn" id="btnSettings" title="Mipangilio">⚙︎</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="videos">
+      <div class="tile self">
+        <video id="localVideo" playsinline autoplay muted></video>
+        <div class="ph" id="localPh">Kamera yako</div>
+        <div class="tag">Wewe</div>
+        <div class="cap" id="localCap"></div>
+      </div>
+      <div class="tile">
+        <video id="remoteVideo" playsinline autoplay></video>
+        <div class="ph" id="remotePh">Mwenzako</div>
+        <div class="tag">Mwenzako</div>
+        <div class="cap" id="remoteCap"></div>
+      </div>
+    </div>
+
+    <div class="status" id="status">Haujajiunga na simu bado.</div>
+
+    <!-- SETUP -->
+    <div class="panel" id="setup">
+      <h2>Anzisha au jiunge na simu</h2>
+
+      <div class="row">
+        <div class="langsel">
+          <label>Ninaongea</label>
+          <select id="myLang">
+            <option value="en">English</option>
+            <option value="sw" selected>Kiswahili</option>
+            <option value="zh">中文 (Chinese)</option>
+          </select>
+        </div>
+        <div class="langsel">
+          <label>Nataka kusikia / kusoma kwa</label>
+          <select id="hearLang">
+            <option value="en">English</option>
+            <option value="sw" selected>Kiswahili</option>
+            <option value="zh">中文 (Chinese)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="choice">
+        <button id="roleHost" class="active">📞 Anzisha simu</button>
+        <button id="roleGuest">📲 Jiunge</button>
+      </div>
+
+      <!-- HOST flow -->
+      <div id="hostFlow">
+        <div class="step">
+          <div class="lbl">Hatua 1: Tengeneza mwaliko na umtumie mwenzako (WhatsApp, n.k.)</div>
+          <div class="btnrow">
+            <button class="btn" id="createOffer">Tengeneza mwaliko</button>
+            <button class="btn ghost" id="copyOffer" disabled>Nakili</button>
+          </div>
+        </div>
+        <div class="step">
+          <textarea id="offerOut" placeholder="Msimbo wa mwaliko utaonekana hapa…" readonly></textarea>
+        </div>
+        <div class="step">
+          <div class="lbl">Hatua 2: Bandika jibu la mwenzako hapa</div>
+          <textarea id="answerIn" placeholder="Bandika msimbo wa jibu…"></textarea>
+        </div>
+        <button class="btn" id="acceptAnswer">Unganisha</button>
+      </div>
+
+      <!-- GUEST flow -->
+      <div id="guestFlow" class="hidden">
+        <div class="step">
+          <div class="lbl">Hatua 1: Bandika mwaliko uliopokea</div>
+          <textarea id="offerIn" placeholder="Bandika msimbo wa mwaliko…"></textarea>
+        </div>
+        <div class="step">
+          <div class="btnrow">
+            <button class="btn" id="createAnswer">Tengeneza jibu</button>
+            <button class="btn ghost" id="copyAnswer" disabled>Nakili</button>
+          </div>
+        </div>
+        <div class="step">
+          <div class="lbl">Hatua 2: Tuma jibu hili kwa mwenzako</div>
+          <textarea id="answerOut" placeholder="Msimbo wa jibu utaonekana hapa…" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="controls" id="controls">
+    <button class="cbtn mic-live" id="btnMic" title="Maikrofoni">🎙️</button>
+    <button class="cbtn" id="btnCam" title="Kamera">📷</button>
+    <button class="cbtn end" id="btnEnd" title="Maliza">✕</button>
+  </div>
+
+  <!-- Settings -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2>Mipangilio</h2>
+      <p class="sub">Tafsiri hutumia Claude API. Ufunguo unahifadhiwa kwenye kifaa chako pekee.</p>
+      <div class="field">
+        <label for="apiKey">Claude API key</label>
+        <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
+        <div class="hint">Pata kutoka <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</div>
+      </div>
+      <div class="field">
+        <label for="model">Model ya tafsiri</label>
+        <select id="model">
+          <option value="claude-haiku-4-5">Haiku 4.5 — haraka (real-time)</option>
+          <option value="claude-sonnet-5">Sonnet 5 — usawa</option>
+          <option value="claude-opus-5">Opus 5 — ubora wa juu</option>
+        </select>
+      </div>
+      <button class="btn" id="saveSettings" style="width:100%;">Hifadhi</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const LANG_NAMES = { en: "English", sw: "Swahili", zh: "Chinese (Mandarin)" };
+  const STT_LOCALE = { en: "en-US", sw: "sw-TZ", zh: "zh-CN" };
+  const TTS_LOCALE = { en: "en-US", sw: "sw-KE", zh: "zh-CN" };
+  const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get key() { return localStorage.getItem("laetoli.key") || ""; },
+    set key(v) { localStorage.setItem("laetoli.key", v); },
+    get model() { return localStorage.getItem("laetoli.model") || "claude-haiku-4-5"; },
+    set model(v) { localStorage.setItem("laetoli.model", v); },
+  };
+
+  let pc = null, dc = null, localStream = null, recognition = null;
+  let micLive = false, camOn = true, role = "host", connected = false;
+
+  function toast(m, ms = 3000) {
+    const t = $("toast"); t.textContent = m; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+  }
+  function setStatus(html) { $("status").innerHTML = html; }
+  const enc = (obj) => btoa(encodeURIComponent(JSON.stringify(obj)));
+  const dec = (str) => JSON.parse(decodeURIComponent(atob(str.trim())));
+
+  // ---- Translation (Claude) ----
+  async function translate(text, src, tgt) {
+    if (src === tgt) return text;
+    const key = store.key;
+    if (!key) throw new Error("no-key");
+    const sys = "You are a real-time speech translation engine. Translate from " +
+      LANG_NAMES[src] + " to " + LANG_NAMES[tgt] +
+      ". Output ONLY the translation — no quotes or notes. Natural, conversational phrasing.";
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json", "x-api-key": key,
+        "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify({ model: store.model, max_tokens: 400, system: sys,
+        messages: [{ role: "user", content: text }] }),
+    });
+    if (!res.ok) {
+      let d = res.status; try { const j = await res.json(); d = (j.error && j.error.message) || d; } catch (e) {}
+      throw new Error("api:" + d);
+    }
+    const data = await res.json();
+    const b = (data.content || []).find((x) => x.type === "text");
+    return b ? b.text.trim() : "";
+  }
+
+  function speak(text, lang) {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+    const v = voices.find((x) => x.lang === TTS_LOCALE[lang]) ||
+      voices.find((x) => x.lang && x.lang.slice(0, 2) === lang);
+    if (v) u.voice = v; u.lang = v ? v.lang : TTS_LOCALE[lang];
+    speechSynthesis.speak(u);
+  }
+  if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+
+  function showCaption(which, text, sub) {
+    const el = $(which + "Cap");
+    el.innerHTML = "";
+    el.appendChild(document.createTextNode(text));
+    if (sub) { const s = document.createElement("span"); s.className = "small"; s.textContent = sub; el.appendChild(s); }
+    el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 7000);
+  }
+
+  // ---- Media ----
+  async function initMedia() {
+    if (localStream) return localStream;
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+      $("localVideo").srcObject = localStream;
+      $("localPh").style.display = "none";
+      return localStream;
+    } catch (e) { toast("Imeshindwa kufungua kamera/maikrofoni."); throw e; }
+  }
+
+  // ---- Peer connection ----
+  function newPC() {
+    const p = new RTCPeerConnection(RTC_CONFIG);
+    p.ontrack = (ev) => {
+      $("remoteVideo").srcObject = ev.streams[0];
+      $("remotePh").style.display = "none";
+    };
+    p.onconnectionstatechange = () => {
+      if (p.connectionState === "connected") {
+        connected = true;
+        $("setup").classList.add("hidden");
+        setStatus("<b>Umeunganishwa</b> · anza kuongea");
+        startMic();
+      } else if (["disconnected", "failed", "closed"].includes(p.connectionState)) {
+        setStatus("Muunganisho umekatika.");
+      }
+    };
+    return p;
+  }
+
+  function wireDataChannel(channel) {
+    dc = channel;
+    dc.onmessage = async (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type !== "utt") return;
+      const myHear = $("hearLang").value;
+      showCaption("remote", "…", LANG_NAMES[msg.lang]);
+      try {
+        const out = await translate(msg.text, msg.lang, myHear);
+        showCaption("remote", out, LANG_NAMES[msg.lang] + " → " + LANG_NAMES[myHear]);
+        speak(out, myHear);
+      } catch (e) {
+        showCaption("remote", msg.text, "(tafsiri imeshindwa)");
+      }
+    };
+  }
+
+  // ---- Speech recognition (my own mic) ----
+  function startMic() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Browser hii haiungi mkono utambuzi wa sauti (jaribu Chrome/Edge)."); return; }
+    recognition = new SR();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = STT_LOCALE[$("myLang").value];
+    recognition.onresult = (ev) => {
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r.isFinal) {
+          const t = r[0].transcript.trim();
+          if (t) sendUtterance(t);
+        } else interim += r[0].transcript;
+      }
+      if (interim) showCaption("local", interim, "");
+    };
+    recognition.onend = () => { if (micLive) { try { recognition.start(); } catch (e) {} } };
+    recognition.onerror = (ev) => { if (ev.error === "not-allowed") { micLive = false; updateMicBtn(); } };
+    micLive = true; updateMicBtn();
+    try { recognition.start(); } catch (e) {}
+  }
+  function stopMic() {
+    micLive = false; updateMicBtn();
+    if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+  }
+  function updateMicBtn() { $("btnMic").classList.toggle("mic-live", micLive); }
+
+  function sendUtterance(text) {
+    const myLang = $("myLang").value;
+    showCaption("local", text, LANG_NAMES[myLang]);
+    if (dc && dc.readyState === "open") {
+      dc.send(JSON.stringify({ type: "utt", text: text, lang: myLang }));
+    }
+  }
+
+  // ---- Signaling: HOST ----
+  $("createOffer").onclick = async () => {
+    await initMedia();
+    pc = newPC();
+    localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+    wireDataChannel(pc.createDataChannel("captions"));
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    setStatus("Inakusanya taarifa za mtandao…");
+    await waitIce(pc);
+    $("offerOut").value = enc(pc.localDescription);
+    $("copyOffer").disabled = false;
+    setStatus("Tuma mwaliko kwa mwenzako, kisha subiri jibu lake.");
+  };
+  $("acceptAnswer").onclick = async () => {
+    if (!pc) { toast("Tengeneza mwaliko kwanza."); return; }
+    try {
+      const ans = dec($("answerIn").value);
+      await pc.setRemoteDescription(ans);
+      setStatus("Inaunganisha…");
+    } catch (e) { toast("Msimbo wa jibu si sahihi."); }
+  };
+
+  // ---- Signaling: GUEST ----
+  $("createAnswer").onclick = async () => {
+    try {
+      await initMedia();
+      const offer = dec($("offerIn").value);
+      pc = newPC();
+      pc.ondatachannel = (ev) => wireDataChannel(ev.channel);
+      localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+      await pc.setRemoteDescription(offer);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      setStatus("Inakusanya taarifa za mtandao…");
+      await waitIce(pc);
+      $("answerOut").value = enc(pc.localDescription);
+      $("copyAnswer").disabled = false;
+      setStatus("Tuma jibu kwa mwenzako. Muunganisho utaanza wenyewe.");
+    } catch (e) { toast("Msimbo wa mwaliko si sahihi."); }
+  };
+
+  function waitIce(p) {
+    return new Promise((resolve) => {
+      if (p.iceGatheringState === "complete") return resolve();
+      const check = () => { if (p.iceGatheringState === "complete") { p.removeEventListener("icegatheringstatechange", check); resolve(); } };
+      p.addEventListener("icegatheringstatechange", check);
+      setTimeout(resolve, 2500); // fallback: proceed with what we have
+    });
+  }
+
+  // ---- copy helpers ----
+  function copyFrom(id) {
+    const el = $(id); el.select();
+    navigator.clipboard.writeText(el.value).then(() => toast("Imenakiliwa ✓"), () => toast("Nakili kwa mkono."));
+  }
+  $("copyOffer").onclick = () => copyFrom("offerOut");
+  $("copyAnswer").onclick = () => copyFrom("answerOut");
+
+  // ---- role toggle ----
+  function setRole(r) {
+    role = r;
+    $("roleHost").classList.toggle("active", r === "host");
+    $("roleGuest").classList.toggle("active", r === "guest");
+    $("hostFlow").classList.toggle("hidden", r !== "host");
+    $("guestFlow").classList.toggle("hidden", r !== "guest");
+  }
+  $("roleHost").onclick = () => setRole("host");
+  $("roleGuest").onclick = () => setRole("guest");
+
+  // ---- call controls ----
+  $("btnMic").onclick = () => { if (!connected) { toast("Unganisha simu kwanza."); return; } micLive ? stopMic() : startMic(); };
+  $("btnCam").onclick = () => {
+    if (!localStream) return;
+    camOn = !camOn;
+    localStream.getVideoTracks().forEach((t) => (t.enabled = camOn));
+    $("btnCam").classList.toggle("off", !camOn);
+  };
+  $("btnEnd").onclick = () => {
+    stopMic();
+    if (pc) { pc.close(); pc = null; }
+    if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+    connected = false;
+    setStatus("Simu imemalizika.");
+    setTimeout(() => location.reload(), 800);
+  };
+
+  // ---- settings ----
+  function openSettings() { $("apiKey").value = store.key; $("model").value = store.model; $("overlay").classList.add("open"); }
+  $("btnSettings").onclick = openSettings;
+  $("overlay").onclick = (e) => { if (e.target === $("overlay")) $("overlay").classList.remove("open"); };
+  $("saveSettings").onclick = () => { store.key = $("apiKey").value.trim(); store.model = $("model").value; $("overlay").classList.remove("open"); toast("Imehifadhiwa ✓"); };
+
+  if (!store.key) setTimeout(openSettings, 500);
+})();
+</script>
+</body>
+</html>
