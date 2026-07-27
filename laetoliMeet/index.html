@@ -143,17 +143,13 @@
         <option value="claude-opus-5">Opus 5 — ubora wa juu</option>
       </select>
     </div>
-    <div class="field">
-      <label for="serverUrl">Signaling server</label>
-      <input id="serverUrl" placeholder="ws://localhost:8080" autocomplete="off" />
-      <div class="hint">Acha wazi kutumia server iyo hiyo inayohudumia ukurasa huu.</div>
-    </div>
+    <div class="hint" style="margin-bottom:16px;">Video (LiveKit), tafsiri (Claude) na STT (Deepgram) huwekwa server-side kwenye Vercel. Key ya hapa ni ya majaribio (dev) pekee ikiwa server haina.</div>
     <button class="btn" id="saveSettings">Hifadhi</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

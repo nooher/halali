@@ -1,0 +1,9 @@
+{
+  "name": "laetolimeet",
+  "private": true,
+  "type": "module",
+  "description": "laetoliMeet — real-time translated video meetings (LiveKit + Supabase + Vercel)",
+  "dependencies": {
+    "livekit-server-sdk": "^2.9.0"
+  }
+}
