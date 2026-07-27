@@ -218,3 +218,6 @@ select { appearance: none; cursor: pointer;
 
 .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); display: inline-block; }
 .conn-dot.on { background: var(--live); }
+.rec-badge { display: none; align-items: center; gap: 5px; color: #fff; background: var(--danger); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; letter-spacing: .3px; }
+.rec-badge.on { display: inline-flex; animation: pulse 1.4s infinite; }
+.cbtn.rec { background: var(--danger); border-color: var(--danger); color: #fff; }

@@ -14,6 +14,7 @@ const S = {
   room: null, name: "", speak: "sw", hear: "sw",
   micOn: true, camOn: true, captionsOn: true, sharing: false,
   serverKey: false, joined: false,
+  egressAvailable: false, recording: false, egressId: null,
   tiles: new Map(),   // identity -> { el, video, cap, nameEl, muteEl }
   audioEls: new Map(),// trackSid -> HTMLAudioElement
   stt: null, lkRoom: null,
@@ -29,6 +30,7 @@ async function loadConfig() {
     const r = await fetch(apiBase() + "/api/status", { cache: "no-store" });
     const j = await r.json();
     S.serverKey = !!j.hasKey;
+    S.egressAvailable = !!j.egress;
   } catch (e) { S.serverKey = false; }
 }
 
@@ -130,6 +132,7 @@ async function join() {
   $("selfName").textContent = S.name + " (wewe)";
   $("selfInitial").textContent = initials(S.name);
   S.joined = true;
+  if (S.egressAvailable) $("cRecord").style.display = "";
   updateControls();
 
   try {
@@ -175,6 +178,7 @@ function wireRoom(lk) {
     let msg; try { msg = JSON.parse(new TextDecoder().decode(payload)); } catch (e) { return; }
     if (msg.t === "cap") onRemoteCaption(participant.identity, msg.text, msg.lang);
     else if (msg.t === "chat") addChat("them", msg.name, msg.text);
+    else if (msg.t === "rec") setRecBadge(!!msg.on);
   });
   lk.on(RoomEvent.Disconnected, () => { $("connDot").classList.remove("on"); });
 }
@@ -271,7 +275,28 @@ async function toggleScreen() {
   catch (e) { S.sharing = !S.sharing; }
   updateControls();
 }
+function setRecBadge(on) { $("recBadge").classList.toggle("on", on); }
+async function toggleRecord() {
+  const action = S.recording ? "stop" : "start";
+  $("cRecord").disabled = true;
+  try {
+    const r = await fetch(apiBase() + "/api/recording", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify(action === "start" ? { action, room: S.room } : { action, egressId: S.egressId }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    if (action === "start") { S.recording = true; S.egressId = j.egressId; toast("Inarekodi mkutano…"); }
+    else { S.recording = false; S.egressId = null; toast("Rekodi imesimamishwa."); }
+    setRecBadge(S.recording);
+    $("cRecord").classList.toggle("rec", S.recording);
+    publishData({ t: "rec", on: S.recording });
+  } catch (e) { toast("Recording: " + e.message); }
+  finally { $("cRecord").disabled = false; }
+}
+
 function leave() {
+  if (S.recording && S.egressId) { fetch(apiBase() + "/api/recording", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "stop", egressId: S.egressId }) }).catch(() => {}); }
   stopStt();
   if (S.lkRoom) { try { S.lkRoom.disconnect(); } catch (e) {} }
   location.href = location.pathname;
@@ -323,6 +348,7 @@ function bind() {
 
   $("cMic").onclick = toggleMic; $("cCam").onclick = toggleCam; $("cScreen").onclick = toggleScreen;
   $("cCaptions").onclick = toggleCaptions;
+  $("cRecord").onclick = toggleRecord;
   $("cPeople").onclick = () => toggleSidebar("people"); $("cChat").onclick = () => toggleSidebar("chat");
   $("cLeave").onclick = leave;
   document.querySelectorAll(".sidebar-tabs button").forEach((b) => (b.onclick = () => toggleSidebar(b.dataset.tab)));

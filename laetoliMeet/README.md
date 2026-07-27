@@ -69,9 +69,17 @@ Kinasa mazungumzo (sauti/video) → transcript (streaming STT) → **kumbukumbu 
 - Ridhaa ya lazima + disclaimers. Vipakuliwa: rekodi/maandishi/kumbukumbu.
 > "Mfukoni skrini-off" ya kuaminika inahitaji native app (Capacitor) — hatua ya baadaye.
 
+## Recording ya mkutano (LiveKit Egress)
+Kitufe ⏺ kwenye control bar (kinaonekana tu ikiwa storage imewekwa). Kinaanzisha
+**LiveKit Egress** inayorekodi mkutano mzima (grid) kwenda **S3-compatible storage**
+(AWS S3, Supabase Storage, MinIO). Wote wanaona kiashiria "● REC".
+Env (ona `.env.example`): `EGRESS_S3_BUCKET/REGION/ACCESS_KEY/SECRET` (+ `EGRESS_S3_ENDPOINT`
+kwa Supabase/MinIO). Bila hizo, kitufe kinabaki kimefichwa.
+
 ## Roadmap
 1. ✅ LiveKit media (SFU/TURN) + Vercel + serverless proxy.
 2. ✅ Streaming STT (Deepgram) + fallback.
-3. Recording ya mkutano + transcript/tafsiri kamili baada ya mkutano (LiveKit egress).
+3. ✅ Recording ya mkutano (LiveKit Egress → S3/Supabase Storage).
 4. Native app (Capacitor) — background recording kwa Scribe.
-5. Lugha zaidi + uboreshaji wa Kiswahili.
+5. Transcript/tafsiri kamili baada ya mkutano + ku-link na Scribe notes.
+6. Lugha zaidi + uboreshaji wa Kiswahili.
