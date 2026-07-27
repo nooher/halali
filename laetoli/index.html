@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Laetoli — Tafsiri Halisi</title>
+<style>
+  /* ---- Laetoli palette: volcanic ash + warm earth ------------------ */
+  :root {
+    --bg:        #17140f;
+    --surface:   #201b14;
+    --elevated:  #2a231a;
+    --border:    #3a3127;
+    --border-hi: #4d4133;
+    --text:      #f1ece0;
+    --muted:     #a79b86;
+    --faint:     #6f6555;
+    --accent:    #c6884e;
+    --accent-hi: #dc9d61;
+    --accent-dim:#7d6244;
+    --live:      #8a9a5f;
+    --danger:    #b96a4e;
+    --radius:    16px;
+    --radius-sm: 10px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    letter-spacing: 0.1px;
+  }
+
+  /* ---- Header ------------------------------------------------------- */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mark {
+    width: 34px; height: 34px; flex: none;
+    border-radius: 9px;
+    background: radial-gradient(circle at 30% 25%, var(--accent-hi), var(--accent-dim));
+    position: relative;
+  }
+  .mark::after {
+    content: ""; position: absolute; inset: 0;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .brand h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.3px; }
+  .brand span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: .4px; }
+
+  .icon-btn {
+    appearance: none; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    width: 40px; height: 40px; border-radius: 10px;
+    font-size: 17px; cursor: pointer; flex: none;
+    display: grid; place-items: center;
+    transition: .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border-hi); }
+
+  /* ---- Layout ------------------------------------------------------- */
+  main {
+    flex: 1; display: flex; flex-direction: column;
+    max-width: 720px; width: 100%; margin: 0 auto;
+    padding: 20px 20px 0; min-height: 0;
+  }
+
+  /* Camera self-view */
+  .stage {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    aspect-ratio: 16 / 9;
+    display: grid; place-items: center;
+    margin-bottom: 16px; flex: none;
+  }
+  .stage video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: none; }
+  .stage.on video { display: block; }
+  .stage .placeholder { color: var(--faint); font-size: 13px; text-align: center; padding: 20px; }
+  .stage .badge {
+    position: absolute; left: 12px; top: 12px;
+    display: none; align-items: center; gap: 7px;
+    background: rgba(0,0,0,.45); backdrop-filter: blur(6px);
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; color: var(--text);
+  }
+  .stage.listening .badge { display: flex; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+  /* Language bar */
+  .langbar {
+    display: flex; align-items: flex-end; gap: 10px;
+    margin-bottom: 16px; flex: none;
+  }
+  .lang { flex: 1; min-width: 0; }
+  .lang label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; letter-spacing: .4px; text-transform: uppercase; }
+  select {
+    width: 100%; appearance: none;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 14px; font-size: 15px; font-family: var(--font); cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a79b86' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+  }
+  .swap {
+    appearance: none; border: 1px solid var(--border); background: var(--surface);
+    color: var(--accent); width: 44px; height: 44px; border-radius: var(--radius-sm);
+    font-size: 18px; cursor: pointer; flex: none; margin-bottom: 0; transition: .15s;
+  }
+  .swap:hover { border-color: var(--accent-dim); transform: rotate(180deg); }
+
+  /* Transcript */
+  .transcript {
+    flex: 1; overflow-y: auto; min-height: 0;
+    display: flex; flex-direction: column; gap: 12px;
+    padding-bottom: 16px;
+  }
+  .empty {
+    margin: auto; text-align: center; color: var(--faint);
+    font-size: 14px; line-height: 1.6; max-width: 300px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    animation: rise .25s ease;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .card .src { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .card .divider { height: 1px; background: var(--border); margin: 11px 0; }
+  .card .tgt { font-size: 17px; line-height: 1.55; display: flex; align-items: flex-start; gap: 10px; }
+  .card .tgt .txt { flex: 1; }
+  .card .tgt.pending .txt { color: var(--faint); font-style: italic; }
+  .speak {
+    appearance: none; border: none; background: none; color: var(--accent);
+    cursor: pointer; font-size: 17px; flex: none; padding: 2px; line-height: 1;
+    opacity: .8; transition: .15s;
+  }
+  .speak:hover { opacity: 1; }
+
+  .interim {
+    color: var(--faint); font-size: 14px; font-style: italic; min-height: 20px;
+    padding: 0 4px 8px; flex: none;
+  }
+
+  /* Controls */
+  .controls {
+    flex: none; display: flex; align-items: center; justify-content: center; gap: 16px;
+    padding: 16px 0 max(20px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+  }
+  .mic {
+    appearance: none; border: none; cursor: pointer;
+    width: 68px; height: 68px; border-radius: 50%;
+    background: var(--accent); color: #1c1509;
+    font-size: 26px; display: grid; place-items: center;
+    box-shadow: 0 6px 20px rgba(198,136,78,.28);
+    transition: .18s;
+  }
+  .mic:hover { background: var(--accent-hi); }
+  .mic.live {
+    background: var(--danger); color: #fff;
+    box-shadow: 0 0 0 0 rgba(185,106,78,.5);
+    animation: ring 1.8s infinite;
+  }
+  @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(185,106,78,.45); } 70% { box-shadow: 0 0 0 18px rgba(185,106,78,0); } 100% { box-shadow: 0 0 0 0 rgba(185,106,78,0); } }
+  .mic:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    display: none; place-items: center; padding: 20px; z-index: 50;
+    backdrop-filter: blur(3px);
+  }
+  .overlay.open { display: grid; }
+  .modal {
+    background: var(--elevated); border: 1px solid var(--border-hi);
+    border-radius: var(--radius); padding: 24px; max-width: 420px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { font-size: 18px; margin-bottom: 4px; }
+  .modal p.sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px; letter-spacing: .3px; }
+  .field input, .field select {
+    width: 100%; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 11px 13px; font-size: 14px; font-family: var(--font);
+  }
+  .field .hint { font-size: 11px; color: var(--faint); margin-top: 6px; line-height: 1.5; }
+  .field .hint a { color: var(--accent); }
+  .btn {
+    appearance: none; border: none; cursor: pointer; width: 100%;
+    background: var(--accent); color: #1c1509; font-weight: 600;
+    padding: 13px; border-radius: var(--radius-sm); font-size: 15px; transition: .15s;
+  }
+  .btn:hover { background: var(--accent-hi); }
+  .toast {
+    position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%);
+    background: var(--elevated); border: 1px solid var(--border-hi); color: var(--text);
+    padding: 11px 18px; border-radius: 999px; font-size: 13px; z-index: 60;
+    display: none; max-width: 90%; text-align: center;
+  }
+  .toast.show { display: block; animation: rise .25s ease; }
+
+  @media (max-width: 520px) {
+    .brand span { display: none; }
+    main { padding: 14px 14px 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark"></div>
+      <div>
+        <h1>Laetoli</h1>
+        <span>Tafsiri halisi ya sauti · real-time voice translation</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnCamera" title="Kamera">📷</button>
+    <button class="icon-btn" id="btnSettings" title="Mipangilio">⚙︎</button>
+  </header>
+
+  <main>
+    <div class="stage" id="stage">
+      <video id="video" playsinline autoplay muted></video>
+      <div class="placeholder" id="stagePh">Bonyeza 📷 kuwasha kamera<br><small>(hiari — call view)</small></div>
+      <div class="badge"><span class="dot"></span> Inasikiliza…</div>
+    </div>
+
+    <div class="langbar">
+      <div class="lang">
+        <label>Ninaongea</label>
+        <select id="srcLang">
+          <option value="en">English</option>
+          <option value="sw" selected>Kiswahili</option>
+          <option value="zh">中文 (Chinese)</option>
+        </select>
+      </div>
+      <button class="swap" id="btnSwap" title="Badilisha">⇄</button>
+      <div class="lang">
+        <label>Tafsiri kwa</label>
+        <select id="tgtLang">
+          <option value="en">English</option>
+          <option value="sw">Kiswahili</option>
+          <option value="zh">中文 (Chinese)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="transcript" id="transcript">
+      <div class="empty" id="empty">
+        Bonyeza kitufe cha maikrofoni chini kuanza.<br>
+        Utakachosema kitaandikwa, kitatafsiriwa, na kutamkwa kwa sauti.
+      </div>
+    </div>
+
+    <div class="interim" id="interim"></div>
+
+    <div class="controls">
+      <button class="mic" id="mic" title="Ongea">🎙️</button>
+    </div>
+  </main>
+
+  <!-- Settings modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2>Mipangilio</h2>
+      <p class="sub">Tafsiri hutumia Claude API. Weka ufunguo wako (unahifadhiwa kwenye kifaa chako pekee — localStorage).</p>
+      <div class="field">
+        <label for="apiKey">Claude API key</label>
+        <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
+        <div class="hint">Pata ufunguo kutoka <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Prototype hii inatuma moja kwa moja kutoka browser.</div>
+      </div>
+      <div class="field">
+        <label for="model">Model ya tafsiri</label>
+        <select id="model">
+          <option value="claude-haiku-4-5">Haiku 4.5 — haraka zaidi (real-time)</option>
+          <option value="claude-sonnet-5">Sonnet 5 — usawa</option>
+          <option value="claude-opus-5">Opus 5 — ubora wa juu</option>
+        </select>
+        <div class="hint">Kwa real-time, Haiku ndiyo inayopendekezwa (latency ndogo).</div>
+      </div>
+      <button class="btn" id="saveSettings">Hifadhi</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const LANG_NAMES = { en: "English", sw: "Swahili", zh: "Chinese (Mandarin)" };
+  const STT_LOCALE = { en: "en-US", sw: "sw-TZ", zh: "zh-CN" };
+  const TTS_LOCALE = { en: "en-US", sw: "sw-KE", zh: "zh-CN" };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    stage: $("stage"), video: $("video"), stagePh: $("stagePh"),
+    srcLang: $("srcLang"), tgtLang: $("tgtLang"), swap: $("btnSwap"),
+    transcript: $("transcript"), empty: $("empty"), interim: $("interim"),
+    mic: $("mic"), camera: $("btnCamera"), settings: $("btnSettings"),
+    overlay: $("overlay"), apiKey: $("apiKey"), model: $("model"),
+    save: $("saveSettings"), toast: $("toast"),
+  };
+
+  // ---- persisted settings ----
+  const store = {
+    get key() { return localStorage.getItem("laetoli.key") || ""; },
+    set key(v) { localStorage.setItem("laetoli.key", v); },
+    get model() { return localStorage.getItem("laetoli.model") || "claude-haiku-4-5"; },
+    set model(v) { localStorage.setItem("laetoli.model", v); },
+  };
+
+  let listening = false;
+  let recognition = null;
+  let cameraOn = false;
+  let mediaStream = null;
+
+  function toast(msg, ms = 2600) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => els.toast.classList.remove("show"), ms);
+  }
+
+  // ---- Translation via Claude API ----
+  async function translate(text, src, tgt) {
+    const key = store.key;
+    if (!key) { throw new Error("no-key"); }
+    const sys =
+      "You are a real-time speech translation engine. Translate the user's text from " +
+      LANG_NAMES[src] + " to " + LANG_NAMES[tgt] + ". " +
+      "Output ONLY the translation — no quotes, no notes, no explanations. " +
+      "Preserve tone and meaning; use natural, conversational phrasing.";
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify({
+        model: store.model,
+        max_tokens: 400,
+        system: sys,
+        messages: [{ role: "user", content: text }],
+      }),
+    });
+    if (!res.ok) {
+      let detail = res.status;
+      try { const j = await res.json(); detail = (j.error && j.error.message) || detail; } catch (e) {}
+      throw new Error("api:" + detail);
+    }
+    const data = await res.json();
+    const block = (data.content || []).find((b) => b.type === "text");
+    return block ? block.text.trim() : "";
+  }
+
+  // ---- Text to speech ----
+  function speak(text, lang) {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    const want = TTS_LOCALE[lang];
+    const voices = speechSynthesis.getVoices();
+    const v = voices.find((x) => x.lang === want)
+      || voices.find((x) => x.lang && x.lang.slice(0, 2) === lang);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : want;
+    u.rate = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+  // warm up voices list
+  if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+
+  // ---- Transcript rendering ----
+  function addCard(srcText) {
+    els.empty.style.display = "none";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="src"></div><div class="divider"></div>' +
+      '<div class="tgt pending"><span class="txt">inatafsiri…</span></div>';
+    card.querySelector(".src").textContent = srcText;
+    els.transcript.appendChild(card);
+    els.transcript.scrollTop = els.transcript.scrollHeight;
+    return card;
+  }
+
+  async function handleUtterance(text) {
+    const src = els.srcLang.value, tgt = els.tgtLang.value;
+    const card = addCard(text);
+    const tgtEl = card.querySelector(".tgt");
+    try {
+      const out = await translate(text, src, tgt);
+      tgtEl.classList.remove("pending");
+      tgtEl.innerHTML = '<span class="txt"></span><button class="speak" title="Sikia">🔊</button>';
+      tgtEl.querySelector(".txt").textContent = out;
+      tgtEl.querySelector(".speak").onclick = () => speak(out, tgt);
+      speak(out, tgt);
+    } catch (e) {
+      tgtEl.classList.remove("pending");
+      const msg = e.message === "no-key"
+        ? "Weka Claude API key kwenye mipangilio ⚙︎"
+        : "Hitilafu ya tafsiri (" + e.message.replace("api:", "") + ")";
+      tgtEl.querySelector(".txt").textContent = "⚠ " + msg;
+      tgtEl.querySelector(".txt").style.color = "var(--danger)";
+      if (e.message === "no-key") openSettings();
+    }
+    els.transcript.scrollTop = els.transcript.scrollHeight;
+  }
+
+  // ---- Speech recognition ----
+  function buildRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    const r = new SR();
+    r.continuous = true;
+    r.interimResults = true;
+    r.lang = STT_LOCALE[els.srcLang.value];
+    r.onresult = (ev) => {
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        if (res.isFinal) {
+          const t = res[0].transcript.trim();
+          if (t) handleUtterance(t);
+        } else {
+          interim += res[0].transcript;
+        }
+      }
+      els.interim.textContent = interim;
+    };
+    r.onerror = (ev) => {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        toast("Ruhusa ya maikrofoni imekataliwa.");
+        stopListening();
+      } else if (ev.error === "no-speech") {
+        // ignore, will restart
+      } else if (ev.error === "language-not-supported") {
+        toast("Lugha hii haitambuliwi kwenye kifaa hiki.");
+        stopListening();
+      }
+    };
+    r.onend = () => {
+      if (listening) { try { r.start(); } catch (e) {} }  // auto-restart
+    };
+    return r;
+  }
+
+  function startListening() {
+    recognition = buildRecognition();
+    if (!recognition) {
+      toast("Browser hii haiungi mkono utambuzi wa sauti. Jaribu Chrome au Edge.");
+      return;
+    }
+    listening = true;
+    els.mic.classList.add("live");
+    els.mic.textContent = "⏹";
+    els.stage.classList.add("listening");
+    try { recognition.start(); } catch (e) {}
+  }
+
+  function stopListening() {
+    listening = false;
+    els.mic.classList.remove("live");
+    els.mic.textContent = "🎙️";
+    els.stage.classList.remove("listening");
+    els.interim.textContent = "";
+    if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+  }
+
+  els.mic.onclick = () => (listening ? stopListening() : startListening());
+
+  els.srcLang.onchange = () => {
+    if (listening) { stopListening(); startListening(); }
+  };
+
+  els.swap.onclick = () => {
+    const a = els.srcLang.value, b = els.tgtLang.value;
+    els.srcLang.value = b; els.tgtLang.value = a;
+    if (listening) { stopListening(); startListening(); }
+  };
+
+  // ---- Camera ----
+  async function toggleCamera() {
+    if (cameraOn) {
+      if (mediaStream) mediaStream.getVideoTracks().forEach((t) => t.stop());
+      mediaStream = null; cameraOn = false;
+      els.stage.classList.remove("on");
+      els.camera.style.color = "var(--muted)";
+      return;
+    }
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      els.video.srcObject = mediaStream;
+      cameraOn = true;
+      els.stage.classList.add("on");
+      els.camera.style.color = "var(--accent)";
+    } catch (e) {
+      toast("Imeshindwa kufungua kamera.");
+    }
+  }
+  els.camera.onclick = toggleCamera;
+
+  // ---- Settings ----
+  function openSettings() {
+    els.apiKey.value = store.key;
+    els.model.value = store.model;
+    els.overlay.classList.add("open");
+  }
+  els.settings.onclick = openSettings;
+  els.overlay.onclick = (e) => { if (e.target === els.overlay) els.overlay.classList.remove("open"); };
+  els.save.onclick = () => {
+    store.key = els.apiKey.value.trim();
+    store.model = els.model.value;
+    els.overlay.classList.remove("open");
+    toast("Imehifadhiwa ✓");
+  };
+
+  // Prompt for key on first load if missing
+  if (!store.key) setTimeout(openSettings, 500);
+})();
+</script>
+</body>
+</html>
