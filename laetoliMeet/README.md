@@ -66,13 +66,31 @@ Kisha:
 > **getUserMedia** (kamera/maik) inahitaji `https://` au `localhost`. Kwa hiyo local hufanya
 > kazi moja kwa moja; mtandaoni unahitaji HTTPS.
 
+## Usalama wa API key (muhimu kwa afya/kisheria)
+Server ikiwa na `ANTHROPIC_API_KEY`, ufunguo **hukaa server pekee** — client hutumia
+`/api/translate` na `/api/note`, na haihitaji key kwenye kifaa cha mtumiaji. Endpoints
+zimefungwa kwa madhumuni ya app (lugha/taaluma zinazoruhusiwa, mipaka ya urefu). Bila key
+ya server, client hurudi kwenye njia ya key-ya-browser (kwa maendeleo/dev pekee).
+
 ## Kuisambaza (deploy)
-- **Server** (`laetoliMeet/server/`): pandisha kwenye Node host yoyote (Render / Railway / Fly).
-  Platform hutoa HTTPS + WSS. Amri: `npm install` kisha `npm start`. Port huchukuliwa kutoka `PORT`.
-  Server pia inahudumia faili za app, kwa hiyo host moja inatosha.
-- **Signaling URL**: ikiwa unahudumia app kutoka host tofauti, weka URL ya WebSocket kwenye
-  ⚙︎ → "Signaling server" (k.m. `wss://laetolimeet.onrender.com`). Ukiacha wazi, inatumia
-  host iyo hiyo inayohudumia ukurasa.
+Server moja inahudumia app + signaling + proxy. Chaguo:
+
+**Render (rahisi):** unda Web Service, unganisha repo, weka:
+- Root directory: `laetoliMeet/server`
+- Build: `npm install` · Start: `npm start` · Health check: `/healthz`
+- Env var: `ANTHROPIC_API_KEY` (na hiari `LM_TRANSLATE_MODEL`, `LM_NOTE_MODEL`)
+- (Au tumia `laetoliMeet/render.yaml` kama Blueprint.)
+
+**Docker:** `docker build -t laetolimeet laetoliMeet && docker run -p 8080:8080 -e ANTHROPIC_API_KEY=sk-... laetolimeet`
+
+**Railway/Heroku:** `Procfile` ipo (`web: node server/server.js`), root `laetoliMeet`.
+
+Platform hutoa **HTTPS + WSS** (getUserMedia inahitaji hiyo). Baada ya kupata URL,
+watumiaji wanafungua tu link; hawahitaji API key.
+
+- **Signaling/API URL tofauti:** ukihudumia client kutoka host nyingine, weka URL ya
+  WebSocket kwenye ⚙︎ → "Signaling server" (k.m. `wss://laetolimeet.onrender.com`).
+  `/api/*` hutumia origin hiyo hiyo. Ukiacha wazi, hutumia host inayohudumia ukurasa.
 
 ## Mipaka ya sasa (uwazi)
 - **Utambuzi wa sauti (STT):** Chrome/Edge/Android bora; Safari/iOS msaada mdogo.
@@ -82,9 +100,9 @@ Kisha:
 - **API key** inatumwa kutoka browser (prototype). Kwa production, pitisha kupitia server proxy.
 
 ## Roadmap
-1. TURN server (kuunganisha kwenye mitandao yote).
-2. SFU kwa washiriki wengi (10+).
-3. Server proxy kwa API key (usalama).
-4. Rekodi ya mkutano + transcript/tafsiri kamili baada ya mkutano.
+1. ✅ Server proxy kwa API key (usalama) + faili za deploy.
+2. TURN server (kuunganisha kwenye mitandao migumu).
+3. SFU kwa washiriki wengi (10+).
+4. Native app (background recording ya mfukoni kwa Scribe).
 5. Streaming translation (kupunguza latency).
 6. Lugha zaidi.

@@ -26,7 +26,7 @@
     micOn: true, camOn: true, captionsOn: true, sharing: false,
     peers: new Map(),   // id -> { pc, name, langs, state, tile, video, senders }
     roster: {},         // id -> { name, langs, state } (known before pc exists)
-    recognition: null, joined: false,
+    recognition: null, joined: false, serverKey: false,
   };
 
   // ---------- helpers ----------
@@ -41,10 +41,33 @@
     if (location.protocol === "file:" || !location.host) return "ws://localhost:8080";
     return (location.protocol === "https:" ? "wss://" : "ws://") + location.host;
   }
+  // http(s) origin for /api/* calls, derived from the signaling URL or the page
+  function apiBase() {
+    const ws = store.g("server", "");
+    if (ws) return ws.replace(/^ws/, "http").replace(/\/+$/, "");
+    if (location.protocol === "file:" || !location.host) return "http://localhost:8080";
+    return location.origin;
+  }
+  async function checkServerKey() {
+    try {
+      const r = await fetch(apiBase() + "/api/status", { cache: "no-store" });
+      const j = await r.json();
+      S.serverKey = !!j.hasKey;
+    } catch (e) { S.serverKey = false; }
+  }
 
-  // ---------- translation (Claude) ----------
+  // ---------- translation (Claude, direct or via server proxy) ----------
   async function translate(text, src, tgt) {
     if (src === tgt) return text;
+    if (S.serverKey) {
+      const r = await fetch(apiBase() + "/api/translate", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, src, tgt }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error("api:" + (j.error || r.status));
+      return j.text;
+    }
     const key = store.g("key", "");
     if (!key) throw new Error("no-key");
     const sys = "You are a real-time speech translation engine. Translate from " +
@@ -318,7 +341,7 @@
     S.speak = $("speakLang").value; S.hear = $("hearLang").value;
     if (!S.name) { toast("Weka jina lako."); return; }
     if (!S.room) { toast("Weka jina la chumba."); return; }
-    if (!store.g("key", "")) { openSettings(); toast("Weka Claude API key kwanza."); return; }
+    if (!S.serverKey && !store.g("key", "")) { openSettings(); toast("Weka Claude API key kwanza (au washa server key)."); return; }
 
     store.s("name", S.name); store.s("speak", S.speak); store.s("hear", S.hear);
     await ensureMedia();
@@ -510,7 +533,9 @@
     $("saveSettings").onclick = saveSettings;
     $("overlay").onclick = (e) => { if (e.target === $("overlay")) $("overlay").classList.remove("open"); };
 
-    if (!store.g("key", "")) setTimeout(openSettings, 600);
+    checkServerKey().then(() => {
+      if (!S.serverKey && !store.g("key", "")) setTimeout(openSettings, 600);
+    });
     initPreview();
   }
 

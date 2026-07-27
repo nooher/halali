@@ -165,8 +165,19 @@
   const state = {
     recording: false, stream: null, recorder: null, chunks: [],
     recognition: null, transcript: "", startTs: 0, timerInt: null,
-    audioURL: null, wakeLock: null, mime: "",
+    audioURL: null, wakeLock: null, mime: "", serverKey: false,
   };
+
+  function apiBase() {
+    const ws = store.g("server", "");
+    if (ws) return ws.replace(/^ws/, "http").replace(/\/+$/, "");
+    if (location.protocol === "file:" || !location.host) return "http://localhost:8080";
+    return location.origin;
+  }
+  async function checkServerKey() {
+    try { const r = await fetch(apiBase() + "/api/status", { cache: "no-store" }); state.serverKey = !!(await r.json()).hasKey; }
+    catch (e) { state.serverKey = false; }
+  }
 
   function toast(m, ms = 3200) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms); }
   function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0"); }
@@ -216,7 +227,7 @@
   // ---- generate note ----
   async function generateNote() {
     const key = store.g("key", "");
-    if (!key) { openSettings(); toast("Weka Claude API key kwanza."); return; }
+    if (!state.serverKey && !key) { openSettings(); toast("Weka Claude API key kwanza."); return; }
     if (!state.transcript.trim()) { toast("Hakuna maandishi bado."); return; }
     const prof = $("profession").value, spoken = $("spokenLang").value, note = $("noteLang").value;
     $("notePanel").style.display = "block";
@@ -225,19 +236,31 @@
     $("genNote").innerHTML = '<span class="spin">↻</span> Inatengeneza…';
     $("genNote").disabled = true; $("regen").disabled = true;
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-        body: JSON.stringify({
-          model: store.g("model", "claude-sonnet-5"), max_tokens: 3000,
-          system: systemPrompt(prof, spoken, note),
-          messages: [{ role: "user", content: "TRANSCRIPT:\n\n" + state.transcript }],
-        }),
-      });
-      if (!res.ok) { let d = res.status; try { const j = await res.json(); d = (j.error && j.error.message) || d; } catch (e) {} throw new Error(d); }
-      const data = await res.json();
-      const b = (data.content || []).find((x) => x.type === "text");
-      $("note").textContent = b ? b.text.trim() : "(hakuna matokeo)";
+      let text;
+      if (state.serverKey) {
+        const r = await fetch(apiBase() + "/api/note", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ transcript: state.transcript, profession: prof, spokenLang: spoken, noteLang: note }),
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || r.status);
+        text = j.text;
+      } else {
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+          body: JSON.stringify({
+            model: store.g("model", "claude-sonnet-5"), max_tokens: 3000,
+            system: systemPrompt(prof, spoken, note),
+            messages: [{ role: "user", content: "TRANSCRIPT:\n\n" + state.transcript }],
+          }),
+        });
+        if (!res.ok) { let d = res.status; try { const j = await res.json(); d = (j.error && j.error.message) || d; } catch (e) {} throw new Error(d); }
+        const data = await res.json();
+        const b = (data.content || []).find((x) => x.type === "text");
+        text = b ? b.text.trim() : "(hakuna matokeo)";
+      }
+      $("note").textContent = text;
       $("notePanel").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       $("note").textContent = "⚠ Imeshindwa kutengeneza kumbukumbu: " + e.message;
@@ -354,7 +377,7 @@
   $("disclaimer").textContent = DISCLAIMERS.doctor;
   // scribe defaults to a note-quality model if user hasn't chosen opus/haiku deliberately
   if (!store.g("model", "")) store.s("model", "claude-sonnet-5");
-  if (!store.g("key", "")) setTimeout(openSettings, 600);
+  checkServerKey().then(() => { if (!state.serverKey && !store.g("key", "")) setTimeout(openSettings, 600); });
 })();
 </script>
 </body>
