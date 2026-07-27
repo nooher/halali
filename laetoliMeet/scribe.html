@@ -369,6 +369,22 @@ import { createSTT } from "./stt.js";
   $("disclaimer").textContent = DISCLAIMERS.doctor;
   // scribe defaults to a note-quality model if user hasn't chosen opus/haiku deliberately
   if (!store.g("model", "")) store.s("model", "claude-sonnet-5");
+
+  // If arriving from a meeting, load its transcript so notes can be generated.
+  if (new URLSearchParams(location.search).get("from") === "meeting") {
+    const t = localStorage.getItem("lm.meetingTranscript");
+    if (t) {
+      state.transcript = t;
+      $("transcript").textContent = t;
+      $("profession").value = "meeting";
+      $("disclaimer").textContent = DISCLAIMERS.meeting;
+      $("genNote").disabled = false;
+      $("dlTranscript").disabled = false;
+      $("recState").textContent = "Transcript ya mkutano imepakiwa — bonyeza '✨ Tengeneza kumbukumbu'.";
+      localStorage.removeItem("lm.meetingTranscript");
+    }
+  }
+
   checkServerKey().then(() => { if (!state.serverKey && !store.g("key", "")) setTimeout(openSettings, 600); });
 })();
 </script>

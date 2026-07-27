@@ -15,6 +15,7 @@ const S = {
   micOn: true, camOn: true, captionsOn: true, sharing: false,
   serverKey: false, joined: false,
   egressAvailable: false, recording: false, egressId: null,
+  transcript: [],     // { speaker, text, lang } — full meeting record
   tiles: new Map(),   // identity -> { el, video, cap, nameEl, muteEl }
   audioEls: new Map(),// trackSid -> HTMLAudioElement
   stt: null, lkRoom: null,
@@ -215,12 +216,15 @@ function syncStt() { (S.joined && S.captionsOn && S.micOn) ? startStt() : stopSt
 
 function onMyUtterance(text) {
   if (!text) return;
+  S.transcript.push({ speaker: S.name, text, lang: S.speak });
   showCap("self", text, LANG_NAMES[S.speak]);
   publishData({ t: "cap", text, lang: S.speak });
 }
 async function onRemoteCaption(identity, text, lang) {
   if (!S.captionsOn) return;
   createTile({ identity, name: identity }); // ensure tile
+  const speaker = (S.tiles.get(identity) && S.tiles.get(identity).nameEl.textContent) || identity;
+  S.transcript.push({ speaker, text, lang });
   showCap(identity, "…", LANG_NAMES[lang]);
   try {
     const out = await translate(text, lang, S.hear);
@@ -275,6 +279,19 @@ async function toggleScreen() {
   catch (e) { S.sharing = !S.sharing; }
   updateControls();
 }
+function transcriptText() {
+  return S.transcript.map((e) => e.speaker + " [" + (LANG_NAMES[e.lang] || e.lang) + "]: " + e.text).join("\n");
+}
+function saveTranscript() {
+  if (!S.transcript.length) return false;
+  try { localStorage.setItem("lm.meetingTranscript", transcriptText()); localStorage.setItem("lm.meetingRoom", S.room || ""); } catch (e) {}
+  return true;
+}
+function openNotes() {
+  if (!saveTranscript()) return toast("Hakuna maandishi bado — washa manukuu (💬) na ongeeni.");
+  window.open("scribe.html?from=meeting", "_blank");
+}
+
 function setRecBadge(on) { $("recBadge").classList.toggle("on", on); }
 async function toggleRecord() {
   const action = S.recording ? "stop" : "start";
@@ -297,6 +314,7 @@ async function toggleRecord() {
 
 function leave() {
   if (S.recording && S.egressId) { fetch(apiBase() + "/api/recording", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "stop", egressId: S.egressId }) }).catch(() => {}); }
+  saveTranscript();
   stopStt();
   if (S.lkRoom) { try { S.lkRoom.disconnect(); } catch (e) {} }
   location.href = location.pathname;
@@ -350,6 +368,7 @@ function bind() {
   $("cCaptions").onclick = toggleCaptions;
   $("cRecord").onclick = toggleRecord;
   $("cPeople").onclick = () => toggleSidebar("people"); $("cChat").onclick = () => toggleSidebar("chat");
+  $("cNotes").onclick = openNotes;
   $("cLeave").onclick = leave;
   document.querySelectorAll(".sidebar-tabs button").forEach((b) => (b.onclick = () => toggleSidebar(b.dataset.tab)));
   $("chatSend").onclick = sendChat;

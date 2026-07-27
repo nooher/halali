@@ -80,6 +80,6 @@ kwa Supabase/MinIO). Bila hizo, kitufe kinabaki kimefichwa.
 1. ✅ LiveKit media (SFU/TURN) + Vercel + serverless proxy.
 2. ✅ Streaming STT (Deepgram) + fallback.
 3. ✅ Recording ya mkutano (LiveKit Egress → S3/Supabase Storage).
-4. Native app (Capacitor) — background recording kwa Scribe.
-5. Transcript/tafsiri kamili baada ya mkutano + ku-link na Scribe notes.
+4. ✅ Transcript ya mkutano → Scribe notes (kitufe 📝).
+5. Native app (Capacitor) — background recording kwa Scribe.
 6. Lugha zaidi + uboreshaji wa Kiswahili.
