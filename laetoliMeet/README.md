@@ -34,8 +34,9 @@ laetoliMeet/
 - Inafuta signaling maalum; inafaa Vercel serverless kikamilifu (function inatoa token tu).
 
 ## Tafsiri & STT
-- **Tafsiri:** Claude kupitia `/api/translate` (key server-side). Kila mshiriki hutuma maandishi
-  yake kwa wenzake kupitia LiveKit data channel; mpokeaji hutafsiri kwa lugha yake + sauti (TTS).
+- **Tafsiri:** kupitia `/api/translate` (provider ya wazi/self-hosted **au** Anthropic — ona chini).
+  Kila mshiriki hutuma maandishi yake kwa wenzake kupitia LiveKit data channel; mpokeaji
+  hutafsiri kwa lugha yake + sauti (TTS).
 - **STT:** Deepgram streaming ikiwa `DEEPGRAM_API_KEY` imewekwa (ephemeral key kupitia
   `/api/stt-token`); vinginevyo **Web Speech API** ya browser (bure). Lugha: EN / SW / ZH.
 
@@ -80,10 +81,15 @@ kwa Supabase/MinIO). Bila hizo, kitufe kinabaki kimefichwa.
 Package kama app ya asili kwa **Capacitor** — ona `NATIVE.md`. `config.js` +
 `scripts/build-www.mjs` huelekeza native kwenye backend yako ya Vercel.
 
-## Provider ya tafsiri/notes (kubadilishwa)
-Tafsiri na notes hupita `/api/translate` na `/api/note` pekee — hivyo provider
-(Claude sasa) inaweza kubadilishwa kwenda **model ya wazi/self-hosted** baadaye bila
-kugusa client. STT tayari ina fallback ya bure (Web Speech).
+## Provider ya tafsiri/notes (wazi au Anthropic — chagua)
+`/api/translate` na `/api/note` zina **provider inayobadilishwa kwa env** — client
+haiguswi:
+- **Wazi / self-hosted (bila Anthropic):** weka `LLM_BASE_URL` ya endpoint yoyote
+  ya **OpenAI-compatible** — Ollama (`http://localhost:11434/v1`), vLLM, Groq,
+  OpenRouter, Together — pamoja na `LLM_MODEL` (na `LLM_API_KEY` kama inahitajika).
+- **Anthropic (chaguo-msingi):** `ANTHROPIC_API_KEY`.
+`LLM_BASE_URL` ikiwepo inashinda Anthropic. Ona `.env.example`. STT tayari ina
+fallback ya bure (Web Speech).
 
 ## Deploy
 Ona `DEPLOY.md` (LiveKit + Anthropic + Deepgram + Vercel, hatua kwa hatua).
@@ -94,6 +100,6 @@ Ona `DEPLOY.md` (LiveKit + Anthropic + Deepgram + Vercel, hatua kwa hatua).
 3. ✅ Recording ya mkutano (LiveKit Egress → S3/Supabase Storage).
 4. ✅ Transcript ya mkutano → Scribe notes (kitufe 📝).
 5. ✅ Native scaffold (Capacitor) — build config + docs.
-6. Foreground-service ya asili kwa background recording ya mfukoni.
-7. Provider ya tafsiri/notes ya wazi/self-hosted (badala ya Anthropic).
+6. ✅ Provider ya tafsiri/notes ya wazi/self-hosted (OpenAI-compatible) badala ya Anthropic.
+7. Foreground-service ya asili kwa background recording ya mfukoni.
 8. Lugha zaidi + uboreshaji wa Kiswahili.
