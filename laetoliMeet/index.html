@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>laetoliMeet — mikutano ya video yenye tafsiri halisi</title>
+<link rel="icon" href="assets/favicon.svg" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ============================ LOBBY ============================ -->
+<div class="lobby" id="lobby">
+  <div class="lobby-card">
+    <div class="lobby-preview">
+      <video id="previewVideo" playsinline autoplay muted></video>
+      <div class="noc" id="previewNoc">Kamera imezimwa</div>
+      <div class="prectrl">
+        <button class="pill" id="preMic" title="Maikrofoni">🎙️</button>
+        <button class="pill" id="preCam" title="Kamera">📷</button>
+      </div>
+    </div>
+
+    <div class="lobby-form">
+      <div class="lobby-brand">
+        <span class="wm" style="font-size:30px;">
+          <span class="wm-main">laetol<span class="wm-i">ı<i class="wm-dot"></i></span></span><span class="wm-meet">Meet</span>
+        </span>
+        <p>Mikutano ya video yenye tafsiri halisi — kila mtu kwa lugha yake.</p>
+      </div>
+
+      <div class="field">
+        <label for="nameInput">Jina lako</label>
+        <input id="nameInput" placeholder="k.m. Amina" maxlength="40" />
+      </div>
+
+      <div class="field">
+        <label for="roomInput">Jina la chumba (room)</label>
+        <div class="two">
+          <input id="roomInput" placeholder="k.m. timu-yetu" />
+          <button class="btn ghost" id="genRoom" style="flex:none;width:auto;padding:12px 14px;">🎲 Mpya</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="two">
+          <div>
+            <label>Ninaongea</label>
+            <select id="speakLang">
+              <option value="en">English</option>
+              <option value="sw" selected>Kiswahili</option>
+              <option value="zh">中文 (Chinese)</option>
+            </select>
+          </div>
+          <div>
+            <label>Nasikia kwa</label>
+            <select id="hearLang">
+              <option value="en">English</option>
+              <option value="sw" selected>Kiswahili</option>
+              <option value="zh">中文 (Chinese)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-actions">
+        <button class="btn ghost" id="btnLobbySettings" style="flex:none;width:auto;padding:13px 15px;">⚙︎</button>
+        <button class="btn" id="joinBtn">Jiunge na mkutano</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ ROOM ============================ -->
+<div class="room" id="room">
+  <div class="topbar">
+    <span class="wm" style="font-size:19px;">
+      <span class="wm-main">laetol<span class="wm-i">ı<i class="wm-dot"></i></span></span><span class="wm-meet">Meet</span>
+    </span>
+    <div class="room-meta">
+      <span class="conn-dot" id="connDot"></span>
+      <span class="rc" id="roomCode">—</span>
+      <button class="top-icon" id="copyInvite" title="Nakili kiungo cha mwaliko">🔗</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="stage">
+      <div class="grid n1" id="grid">
+        <!-- self tile -->
+        <div class="tile self" id="tile-self">
+          <video id="selfVideo" playsinline autoplay muted></video>
+          <div class="avatar"><span id="selfInitial">?</span></div>
+          <div class="name"><span id="selfName">Wewe</span> <span class="mstate" id="selfMute"></span></div>
+          <div class="cap" id="cap-self"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-tabs">
+        <button data-tab="people" class="active">Washiriki</button>
+        <button data-tab="chat">Gumzo</button>
+      </div>
+      <div class="sidebar-panel active" id="panel-people"></div>
+      <div class="sidebar-panel" id="panel-chat" style="display:none;flex-direction:column;">
+        <div class="chat-msgs" id="chatMsgs" style="flex:1;"></div>
+      </div>
+      <div class="chat-input" id="chatInputWrap" style="display:none;">
+        <input id="chatInput" placeholder="Andika ujumbe…" />
+        <button class="btn" id="chatSend">➤</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="controlbar">
+    <button class="cbtn active" id="cMic" title="Maikrofoni">🎙️</button>
+    <button class="cbtn active" id="cCam" title="Kamera">📷</button>
+    <button class="cbtn" id="cScreen" title="Shiriki skrini">🖥️</button>
+    <button class="cbtn active" id="cCaptions" title="Manukuu / tafsiri">💬</button>
+    <button class="cbtn" id="cPeople" title="Washiriki">👥</button>
+    <button class="cbtn" id="cChat" title="Gumzo">🗨️</button>
+    <button class="cbtn leave" id="cLeave" title="Ondoka">✕</button>
+  </div>
+</div>
+
+<!-- ============================ SETTINGS ============================ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>Mipangilio</h2>
+    <p class="sub">Tafsiri hutumia Claude API. Ufunguo unahifadhiwa kwenye kifaa chako pekee.</p>
+    <div class="field">
+      <label for="apiKey">Claude API key</label>
+      <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
+      <div class="hint">Pata kutoka <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</div>
+    </div>
+    <div class="field">
+      <label for="model">Model ya tafsiri</label>
+      <select id="model">
+        <option value="claude-haiku-4-5">Haiku 4.5 — haraka (real-time)</option>
+        <option value="claude-sonnet-5">Sonnet 5 — usawa</option>
+        <option value="claude-opus-5">Opus 5 — ubora wa juu</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="serverUrl">Signaling server</label>
+      <input id="serverUrl" placeholder="ws://localhost:8080" autocomplete="off" />
+      <div class="hint">Acha wazi kutumia server iyo hiyo inayohudumia ukurasa huu.</div>
+    </div>
+    <button class="btn" id="saveSettings">Hifadhi</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
