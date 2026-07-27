@@ -99,10 +99,23 @@ watumiaji wanafungua tu link; hawahitaji API key.
 - **NAT ngumu:** STUN pekee. Baadhi ya mitandao inahitaji **TURN server** (hatua ya production).
 - **API key** inatumwa kutoka browser (prototype). Kwa production, pitisha kupitia server proxy.
 
+## TURN / ICE (kuunganisha kwenye mitandao migumu)
+Default: Google STUN + TURN ya bure ya OpenRelay/Metered (kama Kasuku) — inatosha kwa majaribio.
+Kwa production, weka TURN yako kupitia env (server → `/api/status` → client):
+- `LM_TURN_URL`, `LM_TURN_USERNAME`, `LM_TURN_CREDENTIAL`, au
+- `LM_ICE_SERVERS` (JSON kamili ya RTCIceServer[]).
+Angalia `server/.env.example`.
+
 ## Roadmap
 1. ✅ Server proxy kwa API key (usalama) + faili za deploy.
-2. TURN server (kuunganisha kwenye mitandao migumu).
+2. ✅ TURN/ICE (default OpenRelay + configurable kwa env).
 3. SFU kwa washiriki wengi (10+).
 4. Native app (background recording ya mfukoni kwa Scribe).
 5. Streaming translation (kupunguza latency).
 6. Lugha zaidi.
+
+> **Kumbuka (stack):** ecosystem yako (Kasuku, halali) hutumia **Vercel + Supabase**.
+> laetoliMeet kwa sasa hutumia Node WS server maalum (haiendani na Vercel serverless).
+> Chaguo za kupatanisha: (a) hamishia signaling kwenda **Supabase Realtime** (kama Kasuku,
+> inadeploy Vercel bila server), au (b) unganisha translation-captions + Scribe **ndani ya Kasuku**
+> ambayo tayari ina calls kamili. (Ona swali chini.)

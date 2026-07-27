@@ -21,6 +21,24 @@ const API_KEY = process.env.ANTHROPIC_API_KEY || "";
 const TRANSLATE_MODEL = process.env.LM_TRANSLATE_MODEL || "claude-haiku-4-5";
 const NOTE_MODEL = process.env.LM_NOTE_MODEL || "claude-sonnet-5";
 
+// ICE / TURN config. Priority: LM_ICE_SERVERS (JSON) > LM_TURN_URL > free OpenRelay.
+function iceServers() {
+  if (process.env.LM_ICE_SERVERS) {
+    try { const a = JSON.parse(process.env.LM_ICE_SERVERS); if (Array.isArray(a)) return a; } catch (e) {}
+  }
+  const base = [{ urls: "stun:stun.l.google.com:19302" }];
+  if (process.env.LM_TURN_URL) {
+    base.push({ urls: process.env.LM_TURN_URL.split(","), username: process.env.LM_TURN_USERNAME || "", credential: process.env.LM_TURN_CREDENTIAL || "" });
+    return base;
+  }
+  return base.concat([
+    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+  ]);
+}
+const ICE = iceServers();
+
 const LANG_NAMES = { en: "English", sw: "Swahili", zh: "Chinese (Mandarin)" };
 const PROFESSIONS = { doctor: 1, lawyer: 1, police: 1, meeting: 1 };
 const MODEL_ALLOW = { "claude-haiku-4-5": 1, "claude-sonnet-5": 1, "claude-opus-5": 1 };
@@ -90,7 +108,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/healthz") { res.writeHead(200); return res.end("ok"); }
 
   if (url.pathname === "/api/status") {
-    return sendJson(res, 200, { hasKey: !!API_KEY, translateModel: TRANSLATE_MODEL, noteModel: NOTE_MODEL });
+    return sendJson(res, 200, { hasKey: !!API_KEY, translateModel: TRANSLATE_MODEL, noteModel: NOTE_MODEL, iceServers: ICE });
   }
 
   if (url.pathname === "/api/translate" && req.method === "POST") {

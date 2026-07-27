@@ -8,7 +8,14 @@
   const LANG_NAMES = { en: "English", sw: "Swahili", zh: "Chinese (Mandarin)" };
   const STT_LOCALE = { en: "en-US", sw: "sw-TZ", zh: "zh-CN" };
   const TTS_LOCALE = { en: "en-US", sw: "sw-KE", zh: "zh-CN" };
-  const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+  // Default ICE: Google STUN + free OpenRelay/Metered TURN (same as Kasuku).
+  // Overridden at runtime by /api/status (operator-configured TURN via env).
+  const DEFAULT_ICE = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+  ];
 
   const $ = (id) => document.getElementById(id);
 
@@ -26,7 +33,7 @@
     micOn: true, camOn: true, captionsOn: true, sharing: false,
     peers: new Map(),   // id -> { pc, name, langs, state, tile, video, senders }
     roster: {},         // id -> { name, langs, state } (known before pc exists)
-    recognition: null, joined: false, serverKey: false,
+    recognition: null, joined: false, serverKey: false, ice: DEFAULT_ICE,
   };
 
   // ---------- helpers ----------
@@ -53,6 +60,7 @@
       const r = await fetch(apiBase() + "/api/status", { cache: "no-store" });
       const j = await r.json();
       S.serverKey = !!j.hasKey;
+      if (Array.isArray(j.iceServers) && j.iceServers.length) S.ice = j.iceServers;
     } catch (e) { S.serverKey = false; }
   }
 
@@ -157,7 +165,7 @@
 
   // ---------- peer connections ----------
   function createPeer(id, info, initiator) {
-    const pc = new RTCPeerConnection(RTC_CONFIG);
+    const pc = new RTCPeerConnection({ iceServers: S.ice });
     const tile = makeTile(id, info.name);
     const video = tile.querySelector("video");
     const entry = { pc, name: info.name, langs: info.langs || { speak: "en", hear: "en" }, state: info.state || {}, tile, video, cap: tile.querySelector(".cap") };
