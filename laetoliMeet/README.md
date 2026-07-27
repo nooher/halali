@@ -18,10 +18,28 @@ kupitia signaling server.
 - 🔗 **Kiungo cha mwaliko** (invite link) kwa room code.
 - 🎨 Brand ya **Laetoli** (logo + rangi), minimalist na premium.
 
+## Scribe — kinasa + kumbukumbu za AI (`scribe.html`)
+Hali ya kunasa mazungumzo (sauti au sauti+video) + transcript ya moja kwa moja,
+kisha kutengeneza **kumbukumbu iliyopangwa** kwa mtindo wa taaluma:
+
+- 🩺 **Daktari** — historia ya mgonjwa kwa best practices: Chief Complaint, **HPI (OLDCARTS)**, ROS, PMH, dawa, allergy, Assessment/Plan (rasimu — si diagnosis).
+- ⚖️ **Wakili** — client intake: parties, facts/chronology, malengo, tarehe muhimu, hatua.
+- 🚔 **Polisi** — ripoti ya tukio: watu, tukio kwa mpangilio, kauli, ushahidi.
+- 📋 **Mkutano** — muhtasari + maamuzi + majukumu.
+
+Vipengele: ridhaa (consent) ya lazima, kuchagua lugha ya kuongea na lugha ya kumbukumbu,
+kupakua rekodi (.webm), maandishi (.txt), na kumbukumbu (.md). Wake Lock kuweka skrini hai.
+
+> **Kizuizi cha "mfukoni":** browser husimamisha JS/maik skrini ikizimwa kabisa, hivyo
+> kunasa background kwa uhakika kunahitaji **native app** (hatua ya baadaye). Kwa sasa
+> inafanya kazi vizuri skrini ikiwa hai / app iko mbele. Data ya matibabu/kisheria ni
+> nyeti — kwa production tumia server proxy + makubaliano ya faragha yanayostahili.
+
 ## Muundo
 ```
 laetoliMeet/
-├── index.html      # app (lobby + room)
+├── index.html      # meeting app (lobby + room)
+├── scribe.html     # kinasa + kumbukumbu za AI (doctor/lawyer/police)
 ├── styles.css      # theme ya Laetoli + layout
 ├── app.js          # mesh WebRTC, captions, chat, controls
 ├── assets/         # favicon / logo
