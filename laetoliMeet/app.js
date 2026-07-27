@@ -8,7 +8,7 @@ const LANG_NAMES = { en: "English", sw: "Swahili", zh: "Chinese (Mandarin)" };
 const TTS_LOCALE = { en: "en-US", sw: "sw-KE", zh: "zh-CN" };
 const $ = (id) => document.getElementById(id);
 const store = { g: (k, d) => localStorage.getItem("lm." + k) ?? d, s: (k, v) => localStorage.setItem("lm." + k, v) };
-const apiBase = () => (location.protocol === "file:" || !location.host ? "http://localhost:3000" : location.origin);
+const apiBase = () => (window.LAETOLI_API_BASE || (location.protocol === "file:" || !location.host ? "http://localhost:3000" : location.origin));
 
 const S = {
   room: null, name: "", speak: "sw", hear: "sw",

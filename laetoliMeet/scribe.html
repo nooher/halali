@@ -154,6 +154,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script type="module">
 import { createSTT } from "./stt.js";
 (function () {
@@ -169,6 +170,7 @@ import { createSTT } from "./stt.js";
   };
 
   function apiBase() {
+    if (window.LAETOLI_API_BASE) return window.LAETOLI_API_BASE;
     if (location.protocol === "file:" || !location.host) return "http://localhost:3000";
     return location.origin;
   }

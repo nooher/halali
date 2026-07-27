@@ -76,10 +76,24 @@ Kitufe ⏺ kwenye control bar (kinaonekana tu ikiwa storage imewekwa). Kinaanzis
 Env (ona `.env.example`): `EGRESS_S3_BUCKET/REGION/ACCESS_KEY/SECRET` (+ `EGRESS_S3_ENDPOINT`
 kwa Supabase/MinIO). Bila hizo, kitufe kinabaki kimefichwa.
 
+## Native app (iOS/Android)
+Package kama app ya asili kwa **Capacitor** — ona `NATIVE.md`. `config.js` +
+`scripts/build-www.mjs` huelekeza native kwenye backend yako ya Vercel.
+
+## Provider ya tafsiri/notes (kubadilishwa)
+Tafsiri na notes hupita `/api/translate` na `/api/note` pekee — hivyo provider
+(Claude sasa) inaweza kubadilishwa kwenda **model ya wazi/self-hosted** baadaye bila
+kugusa client. STT tayari ina fallback ya bure (Web Speech).
+
+## Deploy
+Ona `DEPLOY.md` (LiveKit + Anthropic + Deepgram + Vercel, hatua kwa hatua).
+
 ## Roadmap
 1. ✅ LiveKit media (SFU/TURN) + Vercel + serverless proxy.
 2. ✅ Streaming STT (Deepgram) + fallback.
 3. ✅ Recording ya mkutano (LiveKit Egress → S3/Supabase Storage).
 4. ✅ Transcript ya mkutano → Scribe notes (kitufe 📝).
-5. Native app (Capacitor) — background recording kwa Scribe.
-6. Lugha zaidi + uboreshaji wa Kiswahili.
+5. ✅ Native scaffold (Capacitor) — build config + docs.
+6. Foreground-service ya asili kwa background recording ya mfukoni.
+7. Provider ya tafsiri/notes ya wazi/self-hosted (badala ya Anthropic).
+8. Lugha zaidi + uboreshaji wa Kiswahili.

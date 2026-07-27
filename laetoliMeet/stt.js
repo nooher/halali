@@ -11,6 +11,7 @@ const WS_LOCALE = { en: "en-US", sw: "sw-TZ", zh: "zh-CN" };
 const DG_LANG = { en: "en", sw: "sw", zh: "zh" };
 
 function apiBase() {
+  if (typeof window !== "undefined" && window.LAETOLI_API_BASE) return window.LAETOLI_API_BASE;
   if (location.protocol === "file:" || !location.host) return "http://localhost:3000";
   return location.origin;
 }
